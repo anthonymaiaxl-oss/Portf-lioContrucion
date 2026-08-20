@@ -25,6 +25,157 @@
   ::selection { background: #C6A15B; color: #17120E; }
   img, video { display: block; }
   @keyframes v-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Nada pode empurrar a pagina para o lado.
+     ATENCAO: isto vai SO no body. Colocar overflow-x no <html> faz o
+     <html> virar container de rolagem, e af o position:sticky do hero
+     para de grudar e o window.scrollY congela em 0 — ou seja, mata o
+     efeito inteiro. Com a regra so no body ela propaga para o viewport
+     e o sticky continua funcionando.
+     'clip' e melhor que 'hidden' porque nem cria container de rolagem;
+     'hidden' fica de reserva para Safari antigo (< 16). */
+  body { overflow-x: hidden; }
+  @supports (overflow: clip) { body { overflow-x: clip; } }
+
+  /* hamburguer e menu: so aparecem no celular */
+  #v-menu-btn, #v-menu { display: none; }
+
+  /* ===== CELULAR / TABLET ESTREITO =====
+     O site inteiro usa style inline, entao cada regra daqui precisa de
+     !important para vencer a especificidade do inline. */
+  @media (max-width: 860px) {
+
+    /* --- navegacao --- */
+    #v-nav { padding: 16px 20px !important; gap: 12px !important; }
+    #v-nav-links, #v-nav-cta { display: none !important; }
+    #v-menu-btn {
+      display: flex !important; flex: none; flex-direction: column;
+      justify-content: center; gap: 5px; width: 44px; height: 44px;
+      margin-right: -10px; padding: 0; background: none; border: 0;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    #v-menu-btn span {
+      display: block; width: 26px; height: 1.5px; background: #F2EADD;
+      transition: transform 380ms cubic-bezier(.22,1,.36,1), opacity 240ms ease;
+    }
+    body.v-open #v-menu-btn span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    body.v-open #v-menu-btn span:nth-child(2) { opacity: 0; }
+    body.v-open #v-menu-btn span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    #v-menu {
+      display: flex !important; position: fixed; inset: 0; z-index: 89;
+      flex-direction: column; justify-content: center; gap: 2px;
+      padding: 0 26px; background: #17120E; color: #F2EADD;
+      opacity: 0; pointer-events: none; transform: translateY(-10px);
+      /* visibility tira o menu fechado do alcance do teclado e do leitor
+         de tela; so opacity 0 deixaria os links ainda focaveis */
+      visibility: hidden;
+      overscroll-behavior: contain; touch-action: none;
+      transition: opacity 420ms ease, transform 520ms cubic-bezier(.22,1,.36,1),
+                  visibility 0s linear 420ms;
+    }
+    body.v-open #v-menu {
+      opacity: 1; pointer-events: auto; transform: translateY(0);
+      visibility: visible; transition-delay: 0s, 0s, 0s;
+    }
+    body.v-open { overflow: hidden; }
+    #v-menu a.v-menu-link {
+      font-family: Archivo, sans-serif; font-weight: 800; text-transform: uppercase;
+      font-size: clamp(30px, 9.6vw, 46px); line-height: 1.26; letter-spacing: -0.02em;
+      opacity: 0; transform: translateY(14px);
+      transition: opacity 500ms ease, transform 600ms cubic-bezier(.22,1,.36,1);
+    }
+    body.v-open #v-menu a.v-menu-link { opacity: 1; transform: translateY(0); }
+    #v-menu a.v-menu-link:nth-of-type(1) { transition-delay: 90ms; }
+    #v-menu a.v-menu-link:nth-of-type(2) { transition-delay: 150ms; }
+    #v-menu a.v-menu-link:nth-of-type(3) { transition-delay: 210ms; }
+    #v-menu a.v-menu-link:nth-of-type(4) { transition-delay: 270ms; }
+    #v-menu a.v-menu-link:nth-of-type(5) { transition-delay: 330ms; }
+    #v-menu-foot {
+      margin-top: 34px; padding-top: 24px; border-top: 1px solid rgba(242,234,221,0.16);
+      display: flex; flex-direction: column; gap: 9px;
+      font-size: 13px; color: rgba(242,234,221,0.6);
+      opacity: 0; transition: opacity 500ms ease 400ms;
+    }
+    body.v-open #v-menu-foot { opacity: 1; }
+
+    /* --- hero ---
+       svh = altura da tela sem contar a barra do navegador que some e
+       volta. Com 100vh o rodape do hero fica cortado no celular. */
+    #v-hero-sticky { height: 100svh !important; }
+    #v-hero-video { display: none !important; }
+    #v-hero-canvas { opacity: 1 !important; }
+    #v-hero-copy {
+      max-width: 100% !important;
+      left: 22px !important; right: 22px !important;
+      bottom: calc(60px + env(safe-area-inset-bottom)) !important;
+    }
+    #v-hero-copy h1 { font-size: clamp(33px, 9.4vw, 52px) !important; }
+    #v-hero-copy p { font-size: 14px !important; margin-bottom: 24px !important; }
+    #v-hero-cta { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+    #v-hero-cta a { justify-content: space-between !important; padding: 17px 22px !important; }
+    /* a regua ficava por cima do texto numa tela estreita */
+    #v-hero-ruler { top: 84px !important; transform: none !important; right: 14px !important; gap: 10px !important; }
+    #v-hero-ruler .v-ruler-line { height: 70px !important; }
+    #v-hero-ruler .v-ruler-num { font-size: 20px !important; }
+    #v-hero-ruler .v-ruler-05, #v-prog-label { display: none !important; }
+    #v-hero-hint { left: 22px !important; bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
+    #v-wordmark { top: 32% !important; }
+
+    /* --- marquee --- */
+    #v-marquee-row { animation-duration: 22s !important; }
+
+    /* --- carrossel de frentes --- */
+    #v-rail-sticky { height: 100svh !important; }
+    #v-rail { gap: 12px !important; padding: 0 20px !important; }
+    #v-rail .v-panel { width: 76vw !important; height: 60svh !important; }
+    #v-rail .v-panel-body { left: 20px !important; right: 20px !important; bottom: 20px !important; }
+    #v-rail .v-panel-title { font-size: 25px !important; }
+    #v-rail .v-panel-desc { font-size: 12px !important; }
+
+    /* --- lista de servicos: empilha em vez de espremer --- */
+    #v-svc-list a[data-row] {
+      display: grid !important;
+      grid-template-columns: 32px 1fr 34px !important;
+      grid-template-areas: "num title arrow" ". desc desc" !important;
+      align-items: center !important;
+      gap: 4px 12px !important;
+      padding: 20px 2px !important;
+    }
+    #v-svc-list .v-svc-num { grid-area: num !important; width: auto !important; }
+    #v-svc-list [data-row-title] { grid-area: title !important; font-size: 27px !important; }
+    #v-svc-list .v-svc-desc {
+      grid-area: desc !important; max-width: 100% !important;
+      font-size: 12.5px !important; margin-top: 2px !important;
+    }
+    #v-svc-list [data-row-arrow] { grid-area: arrow !important; width: 34px !important; height: 34px !important; }
+    #v-svc-peek { display: none !important; }
+
+    /* --- manifesto e rodape --- */
+    #manifesto { height: auto !important; min-height: 76svh !important; }
+    #v-footer-word { font-size: 19vw !important; }
+
+    /* Alvo de toque: links de 13-17px de altura sao dificeis de acertar
+       com o dedo. 44px e o minimo recomendado; o texto continua do mesmo
+       tamanho, so a area clicavel cresce. */
+    #contato a, footer a, #v-menu-foot a {
+      display: inline-flex !important; align-items: center !important;
+      min-height: 44px !important;
+    }
+    /* como cada link ficou mais alto, o respiro entre eles pode diminuir */
+    footer .v-col-links { gap: 2px !important; }
+  }
+
+  /* telas muito estreitas (iPhone SE) */
+  @media (max-width: 380px) {
+    #v-hero-copy h1 { font-size: 31px !important; }
+    #v-rail .v-panel { width: 82vw !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    #v-marquee-row { animation: none !important; }
+  }
 </style>
 </helmet>
 
@@ -38,18 +189,35 @@
         <div style="font-size: 7.5px; letter-spacing: 0.4em; opacity: 0.55;">ARQUITETURA &amp; CONSTRUÇÃO</div>
       </div>
     </a>
-    <div style="display: flex; align-items: center; gap: clamp(16px, 2.2vw, 34px); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;">
+    <div id="v-nav-links" style="display: flex; align-items: center; gap: clamp(16px, 2.2vw, 34px); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;">
       <a href="#atuacao" style="opacity: 0.75;" style-hover="opacity: 1;">Atuação</a>
       <a href="#estudio" style="opacity: 0.75;" style-hover="opacity: 1;">Estúdio</a>
       <a href="#servicos" style="opacity: 0.75;" style-hover="opacity: 1;">Serviços</a>
       <a href="#processo" style="opacity: 0.75;" style-hover="opacity: 1;">Processo</a>
       <a href="#contato" style="opacity: 0.75;" style-hover="opacity: 1;">Contato</a>
     </div>
-    <a href="#contato" style="flex: none; border: 1px solid rgba(198,161,91,0.55); padding: 12px 22px; font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: #EFE5D5;" style-hover="background: #C6A15B; color: #17120E; border-color: #C6A15B;">Fale conosco</a>
+    <a id="v-nav-cta" href="#contato" style="flex: none; border: 1px solid rgba(198,161,91,0.55); padding: 12px 22px; font-size: 10.5px; letter-spacing: 0.24em; text-transform: uppercase; color: #EFE5D5;" style-hover="background: #C6A15B; color: #17120E; border-color: #C6A15B;">Fale conosco</a>
+
+    <button id="v-menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="v-menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
 
+  <div id="v-menu" aria-hidden="true">
+    <a class="v-menu-link" href="#atuacao">Atuação</a>
+    <a class="v-menu-link" href="#estudio">Estúdio</a>
+    <a class="v-menu-link" href="#servicos">Serviços</a>
+    <a class="v-menu-link" href="#processo">Processo</a>
+    <a class="v-menu-link" href="#contato">Contato</a>
+    <div id="v-menu-foot">
+      <a href="mailto:contato@vertice.arq.br">contato@vertice.arq.br</a>
+      <a href="tel:+551132670198">+55 11 3267-0198</a>
+      <div style="opacity: 0.7;">Rua Aspicuelta, 412 — Vila Madalena, São Paulo</div>
+    </div>
+  </div>
+
   <section id="v-hero-track" style="position: relative; height: 320vh; background: #17120E;">
-    <div style="position: sticky; top: 0; height: 100vh; overflow: hidden; background: #17120E;">
+    <div id="v-hero-sticky" style="position: sticky; top: 0; height: 100vh; overflow: hidden; background: #17120E;">
       <video id="v-hero-video" src="./assets/hero-build.mp4" muted="muted" playsinline="playsinline" webkit-playsinline="true" preload="auto" disablepictureinpicture="true" poster="./assets/textura-obra.png" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; transition: opacity 400ms ease;"></video>
 
       <canvas id="v-hero-canvas" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms ease; pointer-events: none;"></canvas>
@@ -68,18 +236,18 @@
         </div>
         <h1 style="font-family: Archivo, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.035em; font-size: clamp(34px, 4.4vw, 74px); line-height: 0.98; letter-spacing: -0.015em; margin: 0 0 22px; text-wrap: pretty;">Construímos espaços<br /><span style="color: #C6A15B;">que permanecem.</span></h1>
         <p style="max-width: 420px; margin: 0 0 32px; font-size: clamp(13.5px, 1vw, 16px); font-weight: 300; line-height: 1.75; color: rgba(242,234,221,0.72);">Do conceito à entrega, transformamos projetos em espaços pensados para durar. Role a página e acompanhe a obra subir, frame a frame.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 14px;">
+        <div id="v-hero-cta" style="display: flex; flex-wrap: wrap; gap: 14px;">
           <a href="#atuacao" style="display: flex; align-items: center; gap: 16px; background: #C6A15B; color: #17120E; padding: 16px 24px; font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase;" style-hover="background: #D9B978;">Conheça nosso trabalho <span style="font-size: 15px;">→</span></a>
           <a href="#contato" style="display: flex; align-items: center; gap: 16px; border: 1px solid rgba(242,234,221,0.28); color: #F2EADD; padding: 16px 24px; font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase;" style-hover="border-color: rgba(242,234,221,0.75); background: rgba(242,234,221,0.07);">Fale conosco</a>
         </div>
       </div>
 
       <div id="v-hero-ruler" style="position: absolute; right: clamp(16px, 2.4vw, 38px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 16px; color: #F2EADD; pointer-events: none;">
-        <div id="v-prog-num" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 30px; line-height: 1; color: #C6A15B;">01</div>
-        <div style="position: relative; width: 1px; height: clamp(110px, 19vh, 190px); background: rgba(242,234,221,0.22);">
+        <div id="v-prog-num" class="v-ruler-num" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 30px; line-height: 1; color: #C6A15B;">01</div>
+        <div class="v-ruler-line" style="position: relative; width: 1px; height: clamp(110px, 19vh, 190px); background: rgba(242,234,221,0.22);">
           <div id="v-prog-fill" style="position: absolute; top: 0; left: 0; width: 1px; height: 0%; background: #C6A15B;"></div>
         </div>
-        <div style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 15px; opacity: 0.4;">05</div>
+        <div class="v-ruler-05" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 15px; opacity: 0.4;">05</div>
         <div id="v-prog-label" style="writing-mode: vertical-rl; font-size: 9px; letter-spacing: 0.36em; text-transform: uppercase; color: rgba(242,234,221,0.6);">Fundação</div>
       </div>
 
@@ -95,7 +263,7 @@
   </section>
 
   <div style="background: #17120E; color: #EDE5D8; border-top: 1px solid rgba(237,229,216,0.1); border-bottom: 1px solid rgba(237,229,216,0.1); overflow: hidden; padding: 20px 0;">
-    <div style="display: flex; width: max-content; animation: v-marquee 34s linear infinite;">
+    <div id="v-marquee-row" style="display: flex; width: max-content; animation: v-marquee 34s linear infinite;">
       <div style="display: flex; align-items: center; gap: 40px; padding-right: 40px; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(24px, 3vw, 44px); white-space: nowrap;">
         <span>Arquitetura autoral</span><span style="color: #C6A15B; font-size: 0.5em;">◆</span>
         <span>Obra com equipe própria</span><span style="color: #C6A15B; font-size: 0.5em;">◆</span>
@@ -121,49 +289,49 @@
     </div>
 
     <div id="v-rail-track" style="position: relative; height: 340vh;">
-      <div style="position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center;">
+      <div id="v-rail-sticky" style="position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center;">
         <div id="v-rail" style="display: flex; gap: clamp(14px, 1.6vw, 26px); padding: 0 clamp(18px, 5vw, 84px); will-change: transform;">
-          <div data-panel="1" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
+          <div data-panel="1" class="v-panel" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
             <img data-zoom="1" src="./assets/frente-residencial.png" alt="Residencial" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms cubic-bezier(.22,1,.36,1);" />
             <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(23,18,14,0.9) 0%, rgba(23,18,14,0.05) 55%);"></div>
-            <div style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
+            <div class="v-panel-body" style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
               <div style="font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase; color: #C6A15B; margin-bottom: 10px;">01 — Residencial</div>
-              <div style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Casas e residências de alto padrão</div>
-              <div style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Projeto autoral, execução própria e acabamento acompanhado semana a semana.</div>
+              <div class="v-panel-title" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Casas e residências de alto padrão</div>
+              <div class="v-panel-desc" style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Projeto autoral, execução própria e acabamento acompanhado semana a semana.</div>
             </div>
           </div>
 
-          <div data-panel="1" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
+          <div data-panel="1" class="v-panel" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
             <img data-zoom="1" src="./assets/frente-corporativo.png" alt="Corporativo" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms cubic-bezier(.22,1,.36,1);" />
             <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(23,18,14,0.9) 0%, rgba(23,18,14,0.05) 55%);"></div>
-            <div style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
+            <div class="v-panel-body" style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
               <div style="font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase; color: #C6A15B; margin-bottom: 10px;">02 — Corporativo</div>
-              <div style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Sedes, lajes e edifícios comerciais</div>
-              <div style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Obras que precisam abrir no prazo — cronograma travado desde o primeiro dia.</div>
+              <div class="v-panel-title" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Sedes, lajes e edifícios comerciais</div>
+              <div class="v-panel-desc" style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Obras que precisam abrir no prazo — cronograma travado desde o primeiro dia.</div>
             </div>
           </div>
 
-          <div data-panel="1" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
+          <div data-panel="1" class="v-panel" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
             <img data-zoom="1" src="./assets/frente-retrofit.png" alt="Retrofit" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms cubic-bezier(.22,1,.36,1);" />
             <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(23,18,14,0.9) 0%, rgba(23,18,14,0.05) 55%);"></div>
-            <div style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
+            <div class="v-panel-body" style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
               <div style="font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase; color: #C6A15B; margin-bottom: 10px;">03 — Retrofit</div>
-              <div style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Reforma estrutural e requalificação</div>
-              <div style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Preservar o que vale, refazer o que não serve mais — com laudo e reforço estrutural.</div>
+              <div class="v-panel-title" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Reforma estrutural e requalificação</div>
+              <div class="v-panel-desc" style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Preservar o que vale, refazer o que não serve mais — com laudo e reforço estrutural.</div>
             </div>
           </div>
 
-          <div data-panel="1" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
+          <div data-panel="1" class="v-panel" style="position: relative; flex: none; width: clamp(260px, 32vw, 460px); height: clamp(380px, 64vh, 620px); overflow: hidden; background: #17120E;">
             <img data-zoom="1" src="./assets/interior.png" alt="Interiores" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms cubic-bezier(.22,1,.36,1);" />
             <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(23,18,14,0.9) 0%, rgba(23,18,14,0.05) 55%);"></div>
-            <div style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
+            <div class="v-panel-body" style="position: absolute; left: 26px; right: 26px; bottom: 26px; color: #F2EADD; pointer-events: none;">
               <div style="font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase; color: #C6A15B; margin-bottom: 10px;">04 — Interiores</div>
-              <div style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Ambientes entregues prontos para morar</div>
-              <div style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Marcenaria própria, curadoria de materiais e iluminação desenhada.</div>
+              <div class="v-panel-title" style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.04;">Ambientes entregues prontos para morar</div>
+              <div class="v-panel-desc" style="margin-top: 12px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(242,234,221,0.62);">Marcenaria própria, curadoria de materiais e iluminação desenhada.</div>
             </div>
           </div>
 
-          <div style="position: relative; flex: none; width: clamp(260px, 30vw, 420px); height: clamp(380px, 64vh, 620px); display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 0 clamp(20px, 2.4vw, 40px); background: #17120E; color: #F2EADD;">
+          <div class="v-panel" style="position: relative; flex: none; width: clamp(260px, 30vw, 420px); height: clamp(380px, 64vh, 620px); display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 0 clamp(20px, 2.4vw, 40px); background: #17120E; color: #F2EADD;">
             <div style="font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(30px, 3vw, 48px); line-height: 1.05;">Sua obra entra em qual frente?</div>
             <p style="margin: 0; font-size: 13.5px; font-weight: 300; line-height: 1.8; color: rgba(242,234,221,0.6);">Conte o terreno, o prazo e o orçamento. Devolvemos um diagnóstico em até 5 dias úteis.</p>
             <a href="#contato" style="align-self: flex-start; display: flex; align-items: center; gap: 30px; background: #C6A15B; color: #17120E; padding: 15px 22px; font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase;" style-hover="background: #D9B978;">Falar com a equipe <span>→</span></a>
@@ -206,33 +374,33 @@
 
     <div id="v-svc-list" style="border-top: 1px solid rgba(36,28,21,0.16);">
       <a href="#contato" data-row="1" data-img="./assets/frente-residencial.png" style="display: flex; align-items: center; gap: clamp(14px, 3vw, 44px); padding: clamp(22px, 3vw, 38px) 4px; border-bottom: 1px solid rgba(36,28,21,0.16); position: relative;">
-        <div style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">01</div>
+        <div class="v-svc-num" style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">01</div>
         <div data-row-title="1" style="flex: 1; min-width: 0; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(26px, 3.6vw, 54px); line-height: 1.05; transition: transform 600ms cubic-bezier(.22,1,.36,1), color 400ms ease;">Arquitetura</div>
-        <div style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Projetos autorais que unem conceito, luz natural e funcionalidade.</div>
+        <div class="v-svc-desc" style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Projetos autorais que unem conceito, luz natural e funcionalidade.</div>
         <div data-row-arrow="1" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(36,28,21,0.22); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 400ms ease, color 400ms ease, border-color 400ms ease;">→</div>
       </a>
       <a href="#contato" data-row="1" data-img="./assets/textura-obra.png" style="display: flex; align-items: center; gap: clamp(14px, 3vw, 44px); padding: clamp(22px, 3vw, 38px) 4px; border-bottom: 1px solid rgba(36,28,21,0.16); position: relative;">
-        <div style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">02</div>
+        <div class="v-svc-num" style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">02</div>
         <div data-row-title="1" style="flex: 1; min-width: 0; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(26px, 3.6vw, 54px); line-height: 1.05; transition: transform 600ms cubic-bezier(.22,1,.36,1), color 400ms ease;">Construção</div>
-        <div style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Execução com equipe própria, cronograma firme e custo controlado.</div>
+        <div class="v-svc-desc" style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Execução com equipe própria, cronograma firme e custo controlado.</div>
         <div data-row-arrow="1" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(36,28,21,0.22); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 400ms ease, color 400ms ease, border-color 400ms ease;">→</div>
       </a>
       <a href="#contato" data-row="1" data-img="./assets/interior.png" style="display: flex; align-items: center; gap: clamp(14px, 3vw, 44px); padding: clamp(22px, 3vw, 38px) 4px; border-bottom: 1px solid rgba(36,28,21,0.16); position: relative;">
-        <div style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">03</div>
+        <div class="v-svc-num" style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">03</div>
         <div data-row-title="1" style="flex: 1; min-width: 0; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(26px, 3.6vw, 54px); line-height: 1.05; transition: transform 600ms cubic-bezier(.22,1,.36,1), color 400ms ease;">Interiores</div>
-        <div style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Ambientes sob medida, marcenaria própria e curadoria de materiais.</div>
+        <div class="v-svc-desc" style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Ambientes sob medida, marcenaria própria e curadoria de materiais.</div>
         <div data-row-arrow="1" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(36,28,21,0.22); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 400ms ease, color 400ms ease, border-color 400ms ease;">→</div>
       </a>
       <a href="#contato" data-row="1" data-img="./assets/frente-corporativo.png" style="display: flex; align-items: center; gap: clamp(14px, 3vw, 44px); padding: clamp(22px, 3vw, 38px) 4px; border-bottom: 1px solid rgba(36,28,21,0.16); position: relative;">
-        <div style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">04</div>
+        <div class="v-svc-num" style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">04</div>
         <div data-row-title="1" style="flex: 1; min-width: 0; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(26px, 3.6vw, 54px); line-height: 1.05; transition: transform 600ms cubic-bezier(.22,1,.36,1), color 400ms ease;">Incorporação</div>
-        <div style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Estudo de viabilidade, definição de produto e valorização do terreno.</div>
+        <div class="v-svc-desc" style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Estudo de viabilidade, definição de produto e valorização do terreno.</div>
         <div data-row-arrow="1" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(36,28,21,0.22); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 400ms ease, color 400ms ease, border-color 400ms ease;">→</div>
       </a>
       <a href="#contato" data-row="1" data-img="./assets/manifesto.png" style="display: flex; align-items: center; gap: clamp(14px, 3vw, 44px); padding: clamp(22px, 3vw, 38px) 4px; border-bottom: 1px solid rgba(36,28,21,0.16); position: relative;">
-        <div style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">05</div>
+        <div class="v-svc-num" style="flex: none; width: 44px; font-size: 11px; letter-spacing: 0.2em; color: rgba(36,28,21,0.4);">05</div>
         <div data-row-title="1" style="flex: 1; min-width: 0; font-family: Archivo, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(26px, 3.6vw, 54px); line-height: 1.05; transition: transform 600ms cubic-bezier(.22,1,.36,1), color 400ms ease;">Gestão de obra</div>
-        <div style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Coordenação de fornecedores, prazos e aprovações do início ao fim.</div>
+        <div class="v-svc-desc" style="flex: none; max-width: 260px; font-size: 12.5px; font-weight: 300; line-height: 1.7; color: rgba(36,28,21,0.55);">Coordenação de fornecedores, prazos e aprovações do início ao fim.</div>
         <div data-row-arrow="1" style="flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(36,28,21,0.22); display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 400ms ease, color 400ms ease, border-color 400ms ease;">→</div>
       </a>
     </div>
@@ -315,7 +483,7 @@
   </section>
 
   <footer style="background: #17120E; color: #EDE5D8; padding: clamp(56px, 6vw, 90px) clamp(18px, 5vw, 84px) 30px; overflow: hidden;">
-    <div data-reveal="1" style="font-family: Archivo, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.035em; font-size: clamp(56px, 16vw, 260px); line-height: 0.86; letter-spacing: 0.02em; margin-bottom: clamp(40px, 5vw, 70px); color: rgba(237,229,216,0.1);">VÉRTICE</div>
+    <div id="v-footer-word" data-reveal="1" style="font-family: Archivo, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.035em; font-size: clamp(56px, 16vw, 260px); line-height: 0.86; letter-spacing: 0.02em; margin-bottom: clamp(40px, 5vw, 70px); color: rgba(237,229,216,0.1);">VÉRTICE</div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: clamp(30px, 4vw, 64px); padding-bottom: 42px; border-bottom: 1px solid rgba(237,229,216,0.12);">
       <div style="display: flex; flex-direction: column; gap: 16px; max-width: 290px;">
         <div style="display: flex; align-items: center; gap: 13px;">
@@ -324,7 +492,7 @@
         </div>
         <p style="margin: 0; font-size: 13px; font-weight: 300; line-height: 1.8; color: rgba(237,229,216,0.5);">Arquitetura e construção sob o mesmo teto, em São Paulo, desde 1998.</p>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 13px;">
+      <div class="v-col-links" style="display: flex; flex-direction: column; gap: 13px;">
         <div style="font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: #C6A15B; margin-bottom: 4px;">Navegação</div>
         <a href="#atuacao" style="font-size: 13.5px; color: rgba(237,229,216,0.62);">Atuação</a>
         <a href="#estudio" style="font-size: 13.5px; color: rgba(237,229,216,0.62);">Estúdio</a>
@@ -332,7 +500,7 @@
         <a href="#processo" style="font-size: 13.5px; color: rgba(237,229,216,0.62);">Processo</a>
         <a href="#contato" style="font-size: 13.5px; color: rgba(237,229,216,0.62);">Contato</a>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 13px;">
+      <div class="v-col-links" style="display: flex; flex-direction: column; gap: 13px;">
         <div style="font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase; color: #C6A15B; margin-bottom: 4px;">Contato</div>
         <a href="mailto:contato@vertice.arq.br" style="font-size: 13.5px; color: rgba(237,229,216,0.62);">contato@vertice.arq.br</a>
         <a href="tel:+551132670198" style="font-size: 13.5px; color: rgba(237,229,216,0.62);">+55 11 3267-0198</a>
@@ -391,18 +559,45 @@ class Component extends DCLogic {
     const hint = document.getElementById("v-hero-hint");
     this.wordmark = document.getElementById("v-wordmark");
 
-    video.pause();
-    const meta = () => { this.duration = video.duration || 0; video.pause(); };
-    video.addEventListener("loadedmetadata", meta);
-    if (video.readyState >= 1) meta();
-    this.seekBusy = false;
-    this.seekAt = 0;
-    video.addEventListener("seeked", () => { this.seekBusy = false; this.showCanvas(false); });
-    this.startCapture(video);
-    video.addEventListener("canplay", () => {
-      const pr = video.play();
-      if (pr && pr.then) pr.then(() => video.pause()).catch(() => {});
-    }, { once: true });
+    // No celular NAO usamos o mp4. Rebobinar video custa 350-800ms por
+    // busca no aparelho, e no iOS o autoplay programatico nem sai do
+    // lugar — o que aparecia era o poster parado. Em vez disso pintamos
+    // uma sequencia de quadros ja decodificados: ir e voltar custa o
+    // mesmo, um drawImage, e o scrub gruda no dedo.
+    this.mob = window.matchMedia("(max-width: 860px)").matches;
+    this.canvas = document.getElementById("v-hero-canvas");
+    this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
+
+    this.menu();
+
+    if (this.mob) {
+      // solta o mp4 para nao gastar 1,9MB do plano de dados a toa
+      video.removeAttribute("src");
+      video.removeAttribute("poster");
+      try { video.load(); } catch (e) {}
+      this.loadFrames();
+    } else {
+      video.pause();
+      const meta = () => { this.duration = video.duration || 0; video.pause(); };
+      video.addEventListener("loadedmetadata", meta);
+      if (video.readyState >= 1) meta();
+      this.seekBusy = false;
+      this.seekAt = 0;
+      video.addEventListener("seeked", () => { this.seekBusy = false; this.showCanvas(false); });
+      this.startCapture(video);
+      video.addEventListener("canplay", () => {
+        const pr = video.play();
+        if (pr && pr.then) pr.then(() => video.pause()).catch(() => {});
+      }, { once: true });
+    }
+
+    // girar o aparelho ou abrir/fechar a barra do navegador muda o canvas
+    window.addEventListener("resize", () => {
+      const mob = window.matchMedia("(max-width: 860px)").matches;
+      if (mob !== this.mob) { this.mob = mob; if (mob && !this.frames) this.loadFrames(); }
+      this.canvasResized = true;
+      if (this.mob) this.paintFrame(this.vp);
+    }, { passive: true });
 
     this.onScroll = () => {
       const rect = track.getBoundingClientRect();
@@ -446,7 +641,12 @@ class Component extends DCLogic {
       this.raf = requestAnimationFrame(loop);
       this.onScroll();
 
-      this.vp += (this.vpTarget - this.vp) * 0.055;
+      // No celular o quadro sai na hora (e so um drawImage), entao seguimos
+      // o dedo de perto: 0.3 assenta em ~10 quadros, uns 170ms, que gruda
+      // no gesto mas ainda disfarca o degrau entre um quadro e outro.
+      // No desktop o lerp tem de ser lento porque quem manda e o decoder
+      // do video, que nao acompanha salto grande.
+      this.vp += (this.vpTarget - this.vp) * (this.mob ? 0.3 : 0.055);
       if (Math.abs(this.vpTarget - this.vp) < 0.0003) this.vp = this.vpTarget;
 
       if (fill) fill.style.height = (this.heroP * 100).toFixed(2) + "%";
@@ -468,6 +668,9 @@ class Component extends DCLogic {
         if (num) num.textContent = "0" + (idx + 1);
         if (label) label.textContent = this.stages[idx];
       }
+
+      // caminho do celular: um drawImage e acabou
+      if (this.mob) { this.paintFrame(this.vp); return; }
 
       const d = this.duration || video.duration || 0;
       if (!d || video.readyState < 2) return;
@@ -520,6 +723,89 @@ class Component extends DCLogic {
     this.applyProps();
   }
 
+  // ---------- menu do celular ----------
+  menu() {
+    const btn = document.getElementById("v-menu-btn");
+    const panel = document.getElementById("v-menu");
+    if (!btn || !panel || btn.getAttribute("data-init")) return;
+    btn.setAttribute("data-init", "1");
+
+    const set = (open) => {
+      document.body.classList.toggle("v-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      panel.setAttribute("aria-hidden", open ? "false" : "true");
+    };
+    btn.addEventListener("click", () => set(!document.body.classList.contains("v-open")));
+    panel.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => set(false)));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  }
+
+  // ---------- sequencia de quadros (celular) ----------
+  framePath(i) {
+    const n = String(i + 1);
+    return "./assets/frames/f_" + "000".slice(n.length) + n + ".webp";
+  }
+
+  loadFrames() {
+    if (this.frames) return;
+    const N = 121;
+    this.frames = new Array(N);
+    this.frameCount = N;
+    this.framesLoaded = 0;
+
+    // Duas ondas: primeiro 1 a cada 6 quadros, para o scrub ja responder
+    // (em passo grosso) quase de imediato; depois o resto preenche.
+    const queue = [];
+    for (let i = 0; i < N; i += 6) queue.push(i);
+    for (let i = 0; i < N; i++) if (i % 6 !== 0) queue.push(i);
+
+    let at = 0;
+    const next = () => {
+      if (at >= queue.length) return;
+      const i = queue[at++];
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        this.frames[i] = img;
+        this.framesLoaded++;
+        this.paintFrame(this.vp);
+        next();
+      };
+      img.onerror = next;
+      img.src = this.framePath(i);
+    };
+    for (let k = 0; k < 8; k++) next();   // 8 downloads simultaneos
+  }
+
+  paintFrame(p) {
+    const list = this.frames;
+    if (!list || !this.ctx) return;
+    const n = this.frameCount;
+    const want = Math.max(0, Math.min(n - 1, Math.round(p * (n - 1))));
+
+    // se o quadro exato ainda nao baixou, usa o carregado mais proximo
+    let img = list[want];
+    if (!img) {
+      for (let d = 1; d < n; d++) {
+        if (want - d >= 0 && list[want - d]) { img = list[want - d]; break; }
+        if (want + d < n && list[want + d]) { img = list[want + d]; break; }
+      }
+    }
+    if (!img) return;
+    if (img === this.lastFrame && this.frameDrawn && !this.canvasResized) return;
+
+    this.sizeCanvas();
+    const c = this.canvas;
+    if (!c || !c.width) return;
+    const s = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    this.ctx.drawImage(img, (c.width - w) / 2, (c.height - h) * 0.45, w, h);
+    this.lastFrame = img;
+    this.frameDrawn = true;
+    this.canvasResized = false;
+  }
+
   // Cacheia quadros do proprio video visivel enquanto ele toca — sem
   // requisicao extra, sem segundo <video> concorrendo pelo arquivo.
   startCapture(video) {
@@ -550,7 +836,11 @@ class Component extends DCLogic {
     if (!c || !c.clientWidth) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; this.painted = false; }
+    if (c.width !== w || c.height !== h) {
+      c.width = w; c.height = h;
+      this.painted = false;        // caminho do video (desktop)
+      this.frameDrawn = false;     // caminho dos quadros (celular)
+    }
   }
 
   paintCached(t) {
@@ -604,6 +894,9 @@ class Component extends DCLogic {
   }
 
   services() {
+    // a imagem que segue o cursor nao faz sentido no toque, e os
+    // listeners de mouse so atrapalhariam o scroll no celular
+    if (this.mob) return;
     const peek = document.getElementById("v-svc-peek");
     const rows = document.querySelectorAll("[data-row]");
     if (!peek || !rows.length) return;
